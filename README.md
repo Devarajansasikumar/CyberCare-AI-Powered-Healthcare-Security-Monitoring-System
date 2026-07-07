@@ -1,4 +1,4 @@
-# 🏥 CyberCare - Hospital Management System with AI-Powered Cybersecurity
+# 🏥 CyberCare - An Intelligent Threat Detection System
 
 A full-stack web application for hospital management with integrated machine learning-based cybersecurity monitoring.
 
