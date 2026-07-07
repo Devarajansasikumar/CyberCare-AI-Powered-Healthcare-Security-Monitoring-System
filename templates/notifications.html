@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - CyberCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #f0f4f8; font-family: 'Inter', sans-serif; }
+        .navbar { background: linear-gradient(135deg, #0A3D62 0%, #3C6382 100%); padding: 15px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .navbar-brand { color: white !important; font-weight: 700; font-size: 1.2rem; }
+        .btn-nav { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 8px 20px; border-radius: 6px; transition: all 0.3s ease; }
+        .btn-nav:hover { background: rgba(255,255,255,0.3); color: white; }
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        .header-card { background: white; border-radius: 10px; padding: 20px 30px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-left: 4px solid #0A3D62; }
+        .header-card h2 { color: #0A3D62; font-size: 1.6rem; font-weight: 700; margin-bottom: 5px; }
+        .header-card p { color: #6c757d; font-size: 0.9rem; margin: 0; }
+        .card { border: none; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; background: white; }
+        .card-header { background: #0A3D62; color: white; border-radius: 10px 10px 0 0 !important; padding: 12px 20px; font-weight: 600; font-size: 0.95rem; }
+        .card-body { padding: 20px; }
+        .notif-item { padding: 15px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid; transition: all 0.3s ease; cursor: pointer; }
+        .notif-item:hover { transform: translateX(5px); }
+        .notif-unread { background: #fff9e6; border-color: #ffc107; }
+        .notif-read { background: #f8f9fa; border-color: #dee2e6; }
+        .notif-critical { background: #fee; border-color: #dc3545; }
+        .notif-high { background: #fff3e0; border-color: #fd7e14; }
+        .notif-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .notif-title { font-weight: 600; color: #0A3D62; font-size: 0.95rem; }
+        .notif-time { color: #6c757d; font-size: 0.8rem; }
+        .notif-message { color: #495057; font-size: 0.85rem; line-height: 1.5; }
+        .badge-pill { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; }
+        .btn-action { padding: 6px 14px; border-radius: 5px; font-size: 0.8rem; font-weight: 600; border: none; transition: all 0.3s ease; }
+        .btn-dismiss { background: #6c757d; color: white; }
+        .btn-dismiss:hover { background: #5a6268; }
+        .btn-mark-read { background: #0A3D62; color: white; }
+        .btn-mark-read:hover { background: #3C6382; }
+        .empty-state { text-align: center; padding: 40px; color: #6c757d; }
+        .filter-tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+        .filter-tab { padding: 8px 16px; border-radius: 6px; background: #e9ecef; color: #495057; border: none; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .filter-tab.active { background: #0A3D62; color: white; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">Security Notifications</span>
+            <div>
+                <a href="/admin/dashboard" class="btn btn-nav me-2">Admin Portal</a>
+                <a href="/logout" class="btn btn-nav">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="header-card">
+            <h2>Security Notifications</h2>
+            <p>Real-time security alerts and system notifications</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                Notifications
+                <button class="btn btn-action btn-mark-read float-end" onclick="markAllRead()">Mark All Read</button>
+            </div>
+            <div class="card-body">
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterNotifications('all')">All</button>
+                    <button class="filter-tab" onclick="filterNotifications('unread')">Unread</button>
+                    <button class="filter-tab" onclick="filterNotifications('critical')">Critical</button>
+                    <button class="filter-tab" onclick="filterNotifications('high')">High</button>
+                </div>
+                
+                <div id="notifications-container">
+                    <div class="empty-state">Loading notifications...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let allNotifications = [];
+        let currentFilter = 'all';
+        
+        // Load notifications
+        async function loadNotifications() {
+            try {
+                const response = await fetch('/api/notifications/get?limit=50');
+                const data = await response.json();
+                
+                allNotifications = data.notifications || [];
+                displayNotifications();
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+                document.getElementById('notifications-container').innerHTML = 
+                    '<div class="empty-state">Error loading notifications</div>';
+            }
+        }
+        
+        // Display notifications
+        function displayNotifications() {
+            let filtered = allNotifications;
+            
+            if (currentFilter === 'unread') {
+                filtered = allNotifications.filter(n => !n.is_read);
+            } else if (currentFilter === 'critical') {
+                filtered = allNotifications.filter(n => n.priority === 'critical');
+            } else if (currentFilter === 'high') {
+                filtered = allNotifications.filter(n => n.priority === 'high');
+            }
+            
+            const container = document.getElementById('notifications-container');
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state">No notifications</div>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(notif => {
+                const priorityClass = notif.priority === 'critical' ? 'notif-critical' :
+                                     notif.priority === 'high' ? 'notif-high' :
+                                     notif.is_read ? 'notif-read' : 'notif-unread';
+                
+                const priorityColor = notif.priority === 'critical' ? '#dc3545' :
+                                     notif.priority === 'high' ? '#fd7e14' :
+                                     notif.priority === 'medium' ? '#ffc107' : '#28a745';
+                
+                return `
+                    <div class="notif-item ${priorityClass}">
+                        <div class="notif-header">
+                            <div>
+                                <span class="notif-title">${notif.title}</span>
+                                <span class="badge-pill" style="background: ${priorityColor}; color: white; margin-left: 8px;">
+                                    ${notif.priority.toUpperCase()}
+                                </span>
+                                ${!notif.is_read ? '<span class="badge-pill" style="background: #ffc107; color: #000; margin-left: 5px;">NEW</span>' : ''}
+                            </div>
+                            <span class="notif-time">${notif.created_at}</span>
+                        </div>
+                        <div class="notif-message">${notif.message}</div>
+                        <div class="mt-2">
+                            ${!notif.is_read ? `<button class="btn btn-action btn-mark-read me-2" onclick="markRead(${notif.id})">Mark Read</button>` : ''}
+                            <button class="btn btn-action btn-dismiss" onclick="dismissNotification(${notif.id})">Dismiss</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Filter notifications
+        function filterNotifications(filter) {
+            currentFilter = filter;
+            
+            // Update active tab
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            displayNotifications();
+        }
+        
+        // Mark notification as read
+        async function markRead(notificationId) {
+            try {
+                const response = await fetch(`/api/notifications/mark_read/${notificationId}`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    // Update local data
+                    const notif = allNotifications.find(n => n.id === notificationId);
+                    if (notif) notif.is_read = true;
+                    displayNotifications();
+                }
+            } catch (error) {
+                console.error('Error marking notification as read:', error);
+            }
+        }
+        
+        // Mark all as read
+        async function markAllRead() {
+            try {
+                const response = await fetch('/api/notifications/mark_all_read', {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    allNotifications.forEach(n => n.is_read = true);
+                    displayNotifications();
+                }
+            } catch (error) {
+                console.error('Error marking all as read:', error);
+            }
+        }
+        
+        // Dismiss notification
+        async function dismissNotification(notificationId) {
+            try {
+                const response = await fetch(`/api/notifications/dismiss/${notificationId}`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    allNotifications = allNotifications.filter(n => n.id !== notificationId);
+                    displayNotifications();
+                }
+            } catch (error) {
+                console.error('Error dismissing notification:', error);
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNotifications();
+            setInterval(loadNotifications, 60000); // Refresh every minute
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Security Operations - CyberCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #f0f4f8; font-family: 'Inter', sans-serif; }
+        .navbar { background: linear-gradient(135deg, #0A3D62 0%, #3C6382 100%); padding: 15px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .navbar-brand { color: white !important; font-weight: 700; font-size: 1.2rem; }
+        .btn-nav { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 8px 20px; border-radius: 6px; transition: all 0.3s ease; }
+        .btn-nav:hover { background: rgba(255,255,255,0.3); color: white; }
+        .container-fluid { max-width: 1600px; margin: 20px auto; padding: 0 20px; }
+        .header-card { background: white; border-radius: 10px; padding: 20px 30px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-left: 4px solid #0A3D62; }
+        .header-card h2 { color: #0A3D62; font-size: 1.6rem; font-weight: 700; margin-bottom: 5px; }
+        .header-card p { color: #6c757d; font-size: 0.9rem; margin: 0; }
+        .card { border: none; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; background: white; height: 100%; }
+        .card-header { background: #0A3D62; color: white; border-radius: 10px 10px 0 0 !important; padding: 12px 20px; font-weight: 600; font-size: 0.95rem; }
+        .card-body { padding: 20px; }
+        .stat-box { text-align: center; padding: 15px; border-radius: 8px; background: #f8f9fa; }
+        .stat-number { font-size: 2rem; font-weight: 700; margin-bottom: 5px; }
+        .stat-label { color: #6c757d; font-size: 0.85rem; font-weight: 500; }
+        .stat-critical { color: #dc3545; }
+        .stat-high { color: #fd7e14; }
+        .stat-medium { color: #ffc107; }
+        .stat-low { color: #28a745; }
+        .stat-info { color: #0A3D62; }
+        .risk-item { padding: 12px; border-radius: 6px; margin-bottom: 10px; border-left: 3px solid; display: flex; justify-content: space-between; align-items: center; }
+        .risk-critical { background: #fee; border-color: #dc3545; }
+        .risk-high { background: #fff3e0; border-color: #fd7e14; }
+        .risk-medium { background: #fff9e6; border-color: #ffc107; }
+        .risk-low { background: #e8f5e9; border-color: #28a745; }
+        .risk-user { font-weight: 600; color: #0A3D62; }
+        .risk-score { font-size: 1.2rem; font-weight: 700; }
+        .badge-pill { padding: 5px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; }
+        .attack-item { padding: 10px; background: #f8f9fa; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem; }
+        .attack-type { font-weight: 600; color: #dc3545; }
+        .device-item { padding: 10px; background: #f8f9fa; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .device-name { font-weight: 600; color: #0A3D62; font-size: 0.85rem; }
+        .trust-score { font-weight: 700; font-size: 0.9rem; }
+        .trust-high { color: #28a745; }
+        .trust-medium { color: #ffc107; }
+        .trust-low { color: #dc3545; }
+        .scroll-container { max-height: 300px; overflow-y: auto; padding-right: 5px; }
+        .scroll-container::-webkit-scrollbar { width: 6px; }
+        .scroll-container::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .scroll-container::-webkit-scrollbar-thumb { background: #0A3D62; border-radius: 10px; }
+        .btn-action { padding: 6px 14px; border-radius: 5px; font-size: 0.8rem; font-weight: 600; border: none; transition: all 0.3s ease; }
+        .btn-analyze { background: #0A3D62; color: white; }
+        .btn-analyze:hover { background: #3C6382; }
+        .btn-train { background: #28a745; color: white; }
+        .btn-train:hover { background: #218838; }
+        .empty-state { text-align: center; padding: 30px; color: #6c757d; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">ML Security Operations Center</span>
+            <div>
+                <a href="/admin/security" class="btn btn-nav me-2">Classic Dashboard</a>
+                <a href="/admin/dashboard" class="btn btn-nav me-2">Admin Portal</a>
+                <a href="/logout" class="btn btn-nav">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container-fluid">
+        <div class="header-card">
+            <h2>Advanced ML-Powered Security Analytics</h2>
+            <p>Real-time threat detection with machine learning, risk scoring, and intrusion detection</p>
+        </div>
+        
+        <!-- Top Stats Row -->
+        <div class="row">
+            <div class="col-md-2">
+                <div class="stat-box">
+                    <div class="stat-number stat-critical" id="stat-anomalies">0</div>
+                    <div class="stat-label">ML Anomalies</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-box">
+                    <div class="stat-number stat-high" id="stat-attacks">0</div>
+                    <div class="stat-label">IDS Attacks</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-box">
+                    <div class="stat-number stat-medium" id="stat-high-risk">0</div>
+                    <div class="stat-label">High Risk Users</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-box">
+                    <div class="stat-number stat-info" id="stat-devices">0</div>
+                    <div class="stat-label">Tracked Devices</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-box">
+                    <div class="stat-number stat-low" id="stat-sessions">0</div>
+                    <div class="stat-label">Active Sessions</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-box">
+                    <div class="stat-number stat-info" id="stat-logins">0</div>
+                    <div class="stat-label">Logins (24h)</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Charts Row -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">Risk Score Distribution</div>
+                    <div class="card-body" style="position: relative; height: 250px;">
+                        <canvas id="riskChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">Attack Types (24h)</div>
+                    <div class="card-body" style="position: relative; height: 250px;">
+                        <canvas id="attackChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ML Anomalies & Risk Scores -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        ML Anomaly Detection
+                        <button class="btn btn-action btn-train float-end" onclick="trainModel()">Train Model</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="scroll-container" id="anomalies-container">
+                            <div class="empty-state">Loading anomalies...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">High Risk Users</div>
+                    <div class="card-body">
+                        <div class="scroll-container" id="risk-container">
+                            <div class="empty-state">Loading risk scores...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- IDS Attacks & Device Intelligence -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">Recent IDS Attacks (24h)</div>
+                    <div class="card-body">
+                        <div class="scroll-container" id="attacks-container">
+                            <div class="empty-state">Loading attacks...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">Suspicious Devices</div>
+                    <div class="card-body">
+                        <div class="scroll-container" id="devices-container">
+                            <div class="empty-state">Loading devices...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let riskChart, attackChart;
+        
+        // Initialize charts
+        function initCharts() {
+            const riskCtx = document.getElementById('riskChart').getContext('2d');
+            riskChart = new Chart(riskCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Critical', 'High', 'Medium', 'Low', 'Normal'],
+                    datasets: [{
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: ['#dc3545', '#fd7e14', '#ffc107', '#28a745', '#0A3D62']
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: true,
+                    animation: {
+                        duration: 0
+                    },
+                    plugins: { 
+                        legend: { position: 'bottom' } 
+                    } 
+                }
+            });
+            
+            const attackCtx = document.getElementById('attackChart').getContext('2d');
+            attackChart = new Chart(attackCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['SQL Injection', 'XSS', 'Brute Force', 'Unauthorized', 'Session Hijack', 'Data Exfil'],
+                    datasets: [{
+                        label: 'Attacks',
+                        data: [0, 0, 0, 0, 0, 0],
+                        backgroundColor: '#dc3545'
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: true,
+                    animation: {
+                        duration: 0
+                    },
+                    scales: { 
+                        y: { 
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        } 
+                    }, 
+                    plugins: { 
+                        legend: { display: false } 
+                    } 
+                }
+            });
+        }
+        
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                const response = await fetch('/api/analytics/dashboard');
+                const data = await response.json();
+                
+                // Update stats
+                document.getElementById('stat-anomalies').textContent = data.ml_anomalies || 0;
+                document.getElementById('stat-attacks').textContent = data.total_attacks || 0;
+                document.getElementById('stat-high-risk').textContent = data.high_risk_users || 0;
+                document.getElementById('stat-devices').textContent = data.total_devices || 0;
+                document.getElementById('stat-sessions').textContent = data.active_sessions || 0;
+                document.getElementById('stat-logins').textContent = data.total_logins || 0;
+                
+                // Update charts
+                if (data.risk_distribution) {
+                    riskChart.data.datasets[0].data = [
+                        data.risk_distribution.CRITICAL || 0,
+                        data.risk_distribution.HIGH || 0,
+                        data.risk_distribution.MEDIUM || 0,
+                        data.risk_distribution.LOW || 0,
+                        data.risk_distribution.NORMAL || 0
+                    ];
+                    riskChart.update('none');
+                }
+                
+                if (data.attack_types) {
+                    attackChart.data.datasets[0].data = [
+                        data.attack_types.sql_injection || 0,
+                        data.attack_types.xss || 0,
+                        data.attack_types.brute_force || 0,
+                        data.attack_types.unauthorized_access || 0,
+                        data.attack_types.session_hijacking || 0,
+                        data.attack_types.data_exfiltration || 0
+                    ];
+                    attackChart.update('none');
+                }
+                
+                loadAnomalies();
+                loadRiskScores();
+                loadAttacks();
+                loadDevices();
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+        
+        // Load ML anomalies
+        async function loadAnomalies() {
+            try {
+                const response = await fetch('/api/ml/anomalies?limit=10');
+                const data = await response.json();
+                const container = document.getElementById('anomalies-container');
+                
+                if (data.anomalies && data.anomalies.length > 0) {
+                    container.innerHTML = data.anomalies.map(a => `
+                        <div class="risk-item risk-${a.risk_level.toLowerCase()}">
+                            <div>
+                                <div class="risk-user">${a.username}</div>
+                                <small style="color: #6c757d;">${a.detected_at}</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="risk-score stat-${a.risk_level.toLowerCase()}">${Math.round(a.anomaly_score * 100)}%</div>
+                                <span class="badge-pill" style="background: #0A3D62; color: white;">${a.risk_level}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<div class="empty-state">No anomalies detected</div>';
+                }
+            } catch (error) {
+                console.error('Error loading anomalies:', error);
+            }
+        }
+        
+        // Load risk scores
+        async function loadRiskScores() {
+            try {
+                const response = await fetch('/api/risk/high_risk_users');
+                const data = await response.json();
+                const container = document.getElementById('risk-container');
+                
+                if (data.users && data.users.length > 0) {
+                    container.innerHTML = data.users.map(u => `
+                        <div class="risk-item risk-${u.threat_level.toLowerCase()}">
+                            <div>
+                                <div class="risk-user">${u.username}</div>
+                                <small style="color: #6c757d;">${u.threat_level} Risk</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="risk-score stat-${u.threat_level.toLowerCase()}">${u.risk_percentage}%</div>
+                                <button class="btn btn-action btn-analyze mt-1" onclick="analyzeUser(${u.user_id})">Analyze</button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<div class="empty-state">No high-risk users</div>';
+                }
+            } catch (error) {
+                console.error('Error loading risk scores:', error);
+            }
+        }
+        
+        // Load IDS attacks
+        async function loadAttacks() {
+            try {
+                const response = await fetch('/api/ids/attacks?limit=15');
+                const data = await response.json();
+                const container = document.getElementById('attacks-container');
+                
+                if (data.attacks && data.attacks.length > 0) {
+                    container.innerHTML = data.attacks.map(a => `
+                        <div class="attack-item">
+                            <div class="attack-type">${a.attack_type.replace(/_/g, ' ').toUpperCase()}</div>
+                            <div style="color: #6c757d; font-size: 0.8rem;">
+                                User: ${a.username || 'Unknown'} | IP: ${a.ip_address} | ${a.detected_at}
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<div class="empty-state">No attacks detected</div>';
+                }
+            } catch (error) {
+                console.error('Error loading attacks:', error);
+            }
+        }
+        
+        // Load suspicious devices
+        async function loadDevices() {
+            try {
+                const response = await fetch('/api/device/suspicious');
+                const data = await response.json();
+                const container = document.getElementById('devices-container');
+                
+                if (data.devices && data.devices.length > 0) {
+                    container.innerHTML = data.devices.map(d => {
+                        const trustClass = d.trust_score >= 70 ? 'high' : d.trust_score >= 40 ? 'medium' : 'low';
+                        return `
+                            <div class="device-item">
+                                <div>
+                                    <div class="device-name">${d.device_type} - ${d.browser}</div>
+                                    <small style="color: #6c757d;">${d.username} | ${d.last_seen}</small>
+                                </div>
+                                <div class="trust-score trust-${trustClass}">${d.trust_score}%</div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = '<div class="empty-state">No suspicious devices</div>';
+                }
+            } catch (error) {
+                console.error('Error loading devices:', error);
+            }
+        }
+        
+        // Train ML model
+        async function trainModel() {
+            if (!confirm('Train the advanced ML model? This may take a few moments.')) return;
+            
+            try {
+                const response = await fetch('/api/ml/train_advanced', { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('ML model trained successfully!');
+                    loadDashboard();
+                } else {
+                    alert('Error: ' + (data.error || 'Training failed'));
+                }
+            } catch (error) {
+                alert('Network error: ' + error);
+            }
+        }
+        
+        // Analyze user
+        function analyzeUser(userId) {
+            window.location.href = '/admin/analyze_user/' + userId;
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+            loadDashboard();
+            setInterval(loadDashboard, 60000); // Refresh every minute
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Disease Prediction - CyberCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: #f0f4f8;
+            font-family: 'Inter', sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 20px;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        .disease-btn {
+            width: 100%;
+            padding: 20px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .disease-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+        .disease-btn.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .form-section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        .form-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result-card {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .result-card.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        .risk-badge {
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .risk-very-high { background: #dc3545; color: white; }
+        .risk-high { background: #fd7e14; color: white; }
+        .risk-moderate { background: #ffc107; color: black; }
+        .risk-low { background: #28a745; color: white; }
+        .risk-very-low { background: #17a2b8; color: white; }
+        .btn-predict {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 40px;
+            color: white;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">🤖 AI Disease Prediction System</span>
+            <a href="/doctor/dashboard" class="btn btn-light">Back to Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                Select Disease Type
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <button class="disease-btn" onclick="selectDisease('heart')">
+                            <h5>❤️ Heart Disease</h5>
+                            <small>Cardiology</small>
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="disease-btn" onclick="selectDisease('parkinsons')">
+                            <h5>🧠 Parkinson's</h5>
+                            <small>Neurology</small>
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="disease-btn" onclick="selectDisease('spine')">
+                            <h5>🦴 Spine Disease</h5>
+                            <small>Orthopedics</small>
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="disease-btn" onclick="selectDisease('skin')">
+                            <h5>🩺 Skin Disease</h5>
+                            <small>Dermatology</small>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Heart Disease Form -->
+        <div id="heart-form" class="form-section card">
+            <div class="card-header">❤️ Heart Disease Prediction</div>
+            <div class="card-body">
+                <form onsubmit="predictHeart(event)">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label>Patient ID</label>
+                            <input type="number" class="form-control" id="heart_patient_id" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Age</label>
+                            <input type="number" class="form-control" id="heart_age" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Sex (1=Male, 0=Female)</label>
+                            <select class="form-control" id="heart_sex" required>
+                                <option value="1">Male</option>
+                                <option value="0">Female</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Chest Pain Type (0-3)</label>
+                            <input type="number" class="form-control" id="heart_cp" min="0" max="3" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Resting BP</label>
+                            <input type="number" class="form-control" id="heart_trestbps" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Cholesterol</label>
+                            <input type="number" class="form-control" id="heart_chol" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Fasting Blood Sugar (1=Yes, 0=No)</label>
+                            <select class="form-control" id="heart_fbs" required>
+                                <option value="1">Yes (>120 mg/dl)</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Resting ECG (0-2)</label>
+                            <input type="number" class="form-control" id="heart_restecg" min="0" max="2" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Max Heart Rate</label>
+                            <input type="number" class="form-control" id="heart_thalach" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Exercise Angina (1=Yes, 0=No)</label>
+                            <select class="form-control" id="heart_exang" required>
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>ST Depression</label>
+                            <input type="number" step="0.1" class="form-control" id="heart_oldpeak" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Slope (0-2)</label>
+                            <input type="number" class="form-control" id="heart_slope" min="0" max="2" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>CA (0-3)</label>
+                            <input type="number" class="form-control" id="heart_ca" min="0" max="3" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Thal (0-3)</label>
+                            <input type="number" class="form-control" id="heart_thal" min="0" max="3" required>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label>Notes</label>
+                            <textarea class="form-control" id="heart_notes" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-predict">🔮 Predict Heart Disease</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Parkinson's Form -->
+        <div id="parkinsons-form" class="form-section card">
+            <div class="card-header">🧠 Parkinson's Disease Prediction</div>
+            <div class="card-body">
+                <form onsubmit="predictParkinsons(event)">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label>Patient ID</label>
+                            <input type="number" class="form-control" id="park_patient_id" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>MDVP:Fo(Hz)</label>
+                            <input type="number" step="0.001" class="form-control" id="park_fo" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>MDVP:Fhi(Hz)</label>
+                            <input type="number" step="0.001" class="form-control" id="park_fhi" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>MDVP:Flo(Hz)</label>
+                            <input type="number" step="0.001" class="form-control" id="park_flo" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>MDVP:Jitter(%)</label>
+                            <input type="number" step="0.00001" class="form-control" id="park_jitter_percent" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>MDVP:Jitter(Abs)</label>
+                            <input type="number" step="0.0000001" class="form-control" id="park_jitter_abs" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>MDVP:RAP</label>
+                            <input type="number" step="0.00001" class="form-control" id="park_rap" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>MDVP:PPQ</label>
+                            <input type="number" step="0.00001" class="form-control" id="park_ppq" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Jitter:DDP</label>
+                            <input type="number" step="0.00001" class="form-control" id="park_ddp" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>MDVP:Shimmer</label>
+                            <input type="number" step="0.00001" class="form-control" id="park_shimmer" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>MDVP:Shimmer(dB)</label>
+                            <input type="number" step="0.001" class="form-control" id="park_shimmer_db" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Shimmer:APQ3</label>
+                            <input type="number" step="0.00001" class="form-control" id="park_apq3" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Shimmer:APQ5</label>
+                            <input type="number" step="0.00001" class="form-control" id="park_apq5" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>MDVP:APQ</label>
+                            <input type="number" step="0.00001" class="form-control" id="park_apq" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Shimmer:DDA</label>
+                            <input type="number" step="0.00001" class="form-control" id="park_dda" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>NHR</label>
+                            <input type="number" step="0.00001" class="form-control" id="park_nhr" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>HNR</label>
+                            <input type="number" step="0.001" class="form-control" id="park_hnr" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>RPDE</label>
+                            <input type="number" step="0.000001" class="form-control" id="park_rpde" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>DFA</label>
+                            <input type="number" step="0.000001" class="form-control" id="park_dfa" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Spread1</label>
+                            <input type="number" step="0.000001" class="form-control" id="park_spread1" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Spread2</label>
+                            <input type="number" step="0.000001" class="form-control" id="park_spread2" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>D2</label>
+                            <input type="number" step="0.000001" class="form-control" id="park_d2" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>PPE</label>
+                            <input type="number" step="0.000001" class="form-control" id="park_ppe" required>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label>Notes</label>
+                            <textarea class="form-control" id="park_notes" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-predict">🔮 Predict Parkinson's</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Spine Disease Form -->
+        <div id="spine-form" class="form-section card">
+            <div class="card-header">🦴 Spine Disease Prediction</div>
+            <div class="card-body">
+                <form onsubmit="predictSpine(event)">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label>Patient ID</label>
+                            <input type="number" class="form-control" id="spine_patient_id" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Pelvic Incidence</label>
+                            <input type="number" step="0.01" class="form-control" id="spine_pelvic_incidence" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Pelvic Tilt</label>
+                            <input type="number" step="0.01" class="form-control" id="spine_pelvic_tilt" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Lumbar Lordosis Angle</label>
+                            <input type="number" step="0.01" class="form-control" id="spine_lumbar" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Sacral Slope</label>
+                            <input type="number" step="0.01" class="form-control" id="spine_sacral" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Pelvic Radius</label>
+                            <input type="number" step="0.01" class="form-control" id="spine_radius" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Degree Spondylolisthesis</label>
+                            <input type="number" step="0.01" class="form-control" id="spine_degree" required>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label>Notes</label>
+                            <textarea class="form-control" id="spine_notes" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-predict">🔮 Predict Spine Disease</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Skin Disease Form -->
+        <div id="skin-form" class="form-section card">
+            <div class="card-header">🩺 Skin Disease Prediction</div>
+            <div class="card-body">
+                <form onsubmit="predictSkin(event)">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label>Patient ID</label>
+                            <input type="number" class="form-control" id="skin_patient_id" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Erythema (0-3)</label>
+                            <input type="number" class="form-control" id="skin_erythema" min="0" max="3" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Scaling (0-3)</label>
+                            <input type="number" class="form-control" id="skin_scaling" min="0" max="3" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Definite Borders (0-3)</label>
+                            <input type="number" class="form-control" id="skin_borders" min="0" max="3" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Itching (0-3)</label>
+                            <input type="number" class="form-control" id="skin_itching" min="0" max="3" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Koebner Phenomenon (0-3)</label>
+                            <input type="number" class="form-control" id="skin_koebner" min="0" max="3" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Age</label>
+                            <input type="number" class="form-control" id="skin_age" required>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label>Notes</label>
+                            <textarea class="form-control" id="skin_notes" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-predict">🔮 Predict Skin Disease</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Result Card -->
+        <div id="result-card" class="result-card">
+            <h3>Prediction Result</h3>
+            <hr>
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Disease: <span id="result_disease"></span></h5>
+                    <h5>Result: <span id="result_prediction"></span></h5>
+                    <h5>Confidence: <span id="result_confidence"></span>%</h5>
+                </div>
+                <div class="col-md-6 text-end">
+                    <h5>Risk Level:</h5>
+                    <span id="result_risk" class="risk-badge"></span>
+                </div>
+            </div>
+            <div class="mt-3">
+                <button class="btn btn-success" onclick="location.reload()">New Prediction</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDisease = null;
+
+        function selectDisease(disease) {
+            currentDisease = disease;
+            document.querySelectorAll('.disease-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.disease-btn').classList.add('active');
+            
+            document.querySelectorAll('.form-section').forEach(form => form.classList.remove('active'));
+            document.getElementById(disease + '-form').classList.add('active');
+            document.getElementById('result-card').classList.remove('show');
+        }
+
+        function predictHeart(e) {
+            e.preventDefault();
+            const data = {
+                patient_id: parseInt(document.getElementById('heart_patient_id').value),
+                patient_data: {
+                    age: parseInt(document.getElementById('heart_age').value),
+                    sex: parseInt(document.getElementById('heart_sex').value),
+                    cp: parseInt(document.getElementById('heart_cp').value),
+                    trestbps: parseInt(document.getElementById('heart_trestbps').value),
+                    chol: parseInt(document.getElementById('heart_chol').value),
+                    fbs: parseInt(document.getElementById('heart_fbs').value),
+                    restecg: parseInt(document.getElementById('heart_restecg').value),
+                    thalach: parseInt(document.getElementById('heart_thalach').value),
+                    exang: parseInt(document.getElementById('heart_exang').value),
+                    oldpeak: parseFloat(document.getElementById('heart_oldpeak').value),
+                    slope: parseInt(document.getElementById('heart_slope').value),
+                    ca: parseInt(document.getElementById('heart_ca').value),
+                    thal: parseInt(document.getElementById('heart_thal').value)
+                },
+                notes: document.getElementById('heart_notes').value
+            };
+            predict('/api/predict/heart_disease', data);
+        }
+
+        function predictParkinsons(e) {
+            e.preventDefault();
+            const data = {
+                patient_id: parseInt(document.getElementById('park_patient_id').value),
+                patient_data: {
+                    mdvp_fo_hz: parseFloat(document.getElementById('park_fo').value),
+                    mdvp_fhi_hz: parseFloat(document.getElementById('park_fhi').value),
+                    mdvp_flo_hz: parseFloat(document.getElementById('park_flo').value),
+                    mdvp_jitter_percent: parseFloat(document.getElementById('park_jitter_percent').value),
+                    mdvp_jitter_abs: parseFloat(document.getElementById('park_jitter_abs').value),
+                    mdvp_rap: parseFloat(document.getElementById('park_rap').value),
+                    mdvp_ppq: parseFloat(document.getElementById('park_ppq').value),
+                    jitter_ddp: parseFloat(document.getElementById('park_ddp').value),
+                    mdvp_shimmer: parseFloat(document.getElementById('park_shimmer').value),
+                    mdvp_shimmer_db: parseFloat(document.getElementById('park_shimmer_db').value),
+                    shimmer_apq3: parseFloat(document.getElementById('park_apq3').value),
+                    shimmer_apq5: parseFloat(document.getElementById('park_apq5').value),
+                    mdvp_apq: parseFloat(document.getElementById('park_apq').value),
+                    shimmer_dda: parseFloat(document.getElementById('park_dda').value),
+                    nhr: parseFloat(document.getElementById('park_nhr').value),
+                    hnr: parseFloat(document.getElementById('park_hnr').value),
+                    rpde: parseFloat(document.getElementById('park_rpde').value),
+                    dfa: parseFloat(document.getElementById('park_dfa').value),
+                    spread1: parseFloat(document.getElementById('park_spread1').value),
+                    spread2: parseFloat(document.getElementById('park_spread2').value),
+                    d2: parseFloat(document.getElementById('park_d2').value),
+                    ppe: parseFloat(document.getElementById('park_ppe').value)
+                },
+                notes: document.getElementById('park_notes').value
+            };
+            predict('/api/predict/parkinsons', data);
+        }
+
+        function predictSpine(e) {
+            e.preventDefault();
+            const data = {
+                patient_id: parseInt(document.getElementById('spine_patient_id').value),
+                patient_data: {
+                    pelvic_incidence: parseFloat(document.getElementById('spine_pelvic_incidence').value),
+                    pelvic_tilt: parseFloat(document.getElementById('spine_pelvic_tilt').value),
+                    lumbar_lordosis_angle: parseFloat(document.getElementById('spine_lumbar').value),
+                    sacral_slope: parseFloat(document.getElementById('spine_sacral').value),
+                    pelvic_radius: parseFloat(document.getElementById('spine_radius').value),
+                    degree_spondylolisthesis: parseFloat(document.getElementById('spine_degree').value)
+                },
+                notes: document.getElementById('spine_notes').value
+            };
+            predict('/api/predict/spine_disease', data);
+        }
+
+        function predictSkin(e) {
+            e.preventDefault();
+            const data = {
+                patient_id: parseInt(document.getElementById('skin_patient_id').value),
+                patient_data: {
+                    erythema: parseInt(document.getElementById('skin_erythema').value),
+                    scaling: parseInt(document.getElementById('skin_scaling').value),
+                    definite_borders: parseInt(document.getElementById('skin_borders').value),
+                    itching: parseInt(document.getElementById('skin_itching').value),
+                    koebner_phenomenon: parseInt(document.getElementById('skin_koebner').value),
+                    age: parseInt(document.getElementById('skin_age').value)
+                },
+                notes: document.getElementById('skin_notes').value
+            };
+            predict('/api/predict/skin_disease', data);
+        }
+
+        function predict(url, data) {
+            fetch(url, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.error) {
+                    alert('Error: ' + result.error);
+                    return;
+                }
+                showResult(result);
+            })
+            .catch(err => alert('Prediction failed: ' + err));
+        }
+
+        function showResult(result) {
+            document.getElementById('result_disease').textContent = result.disease;
+            document.getElementById('result_prediction').textContent = result.result;
+            document.getElementById('result_confidence').textContent = result.confidence.toFixed(2);
+            
+            const riskBadge = document.getElementById('result_risk');
+            riskBadge.textContent = result.risk_level;
+            riskBadge.className = 'risk-badge risk-' + result.risk_level.toLowerCase().replace(' ', '-');
+            
+            document.getElementById('result-card').classList.add('show');
+            document.getElementById('result-card').scrollIntoView({behavior: 'smooth'});
+        }
+    </script>
+</body>
+</html>

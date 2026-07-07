@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Records - CyberCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #f0f4f8;
+            font-family: 'Inter', sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #0A3D62 0%, #3C6382 100%);
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .btn-back {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .btn-back:hover {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .page-header {
+            background: white;
+            border-radius: 10px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid #0A3D62;
+        }
+        .page-header h2 {
+            color: #0A3D62;
+            font-weight: 700;
+            margin: 0;
+        }
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .table {
+            margin: 0;
+        }
+        .table thead {
+            background: #0A3D62;
+            color: white;
+        }
+        .table thead th {
+            border: none;
+            padding: 15px;
+            font-weight: 600;
+        }
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+        .btn-sm {
+            padding: 6px 15px;
+            font-size: 0.875rem;
+            border-radius: 4px;
+        }
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background: white;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .modal-content h3 {
+            margin: 0;
+            color: white;
+            font-weight: 700;
+        }
+        #modalContent {
+            padding: 25px 30px;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px solid #0A3D62;
+        }
+        .result-box h4 {
+            color: #0A3D62;
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-align: center;
+        }
+        .result-item {
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: white;
+            border-left: 4px solid #0A3D62;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .result-item strong {
+            color: #0A3D62;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">CyberCare - Patient Records</span>
+            <a href="/doctor/dashboard" class="btn-back">Back to Dashboard</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="page-header">
+            <h2>Patient Records</h2>
+        </div>
+        
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient Name</th>
+                        <th>Age</th>
+                        <th>Disease</th>
+                        <th>Specialization</th>
+                        <th>Last Visit</th>
+                        <th>Risk Level</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if records %}
+                        {% for record in records %}
+                        <tr>
+                            <td>{{ record.id }}</td>
+                            <td>{{ record.patient_name }}</td>
+                            <td>{{ record.age }}</td>
+                            <td>{{ record.disease }}</td>
+                            <td>{{ record.specialization }}</td>
+                            <td>{{ record.last_visit }}</td>
+                            <td>
+                                {% if record.disease_risk_level %}
+                                    <span class="badge bg-{{ 'danger' if record.disease_risk_level in ['Very High', 'High'] else 'warning' if record.disease_risk_level == 'Moderate' else 'success' }}">{{ record.disease_risk_level }}</span>
+                                {% else %}
+                                    <span class="text-muted">Not Predicted</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="/doctor/patient_files/{{ record.patient_id }}" class="btn btn-sm btn-primary">View Files</a>
+                                <a href="/doctor/manage_medical_data/{{ record.patient_id }}" class="btn btn-sm btn-info" title="Add or update medical parameters">Add Data</a>
+                                <button class="btn btn-sm btn-success" onclick="predictDisease({{ record.patient_id }}, '{{ record.specialization }}')" title="Click to predict disease (requires medical data)">Predict</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center">No patient records found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Prediction Result Modal -->
+    <div id="predictionModal" class="modal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #0A3D62 0%, #3C6382 100%); padding: 20px 30px; border-radius: 15px 15px 0 0;">
+                <h3 style="margin: 0; color: white; font-weight: 700;">Disease Prediction Result</h3>
+                <div>
+                    <button onclick="printReport()" class="btn btn-sm" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid white; margin-right: 10px;" title="Print Report">🖨 Print</button>
+                    <span class="close" onclick="closeModal()" style="color: white; cursor: pointer; font-size: 28px; font-weight: bold;">&times;</span>
+                </div>
+            </div>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        function predictDisease(patientId, specialization) {
+            // Show loading
+            const btn = event.target;
+            btn.disabled = true;
+            btn.textContent = 'Predicting...';
+            
+            // Call API to predict
+            fetch(`/api/auto_predict/${patientId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => response.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.textContent = 'Predict';
+                
+                if (data.error) {
+                    // Check if error is about missing medical parameters
+                    if (data.error.includes('No medical parameters') || data.error.includes('medical data')) {
+                        if (confirm('No medical data found for this patient. Would you like to add medical data now?')) {
+                            window.location.href = `/doctor/manage_medical_data/${patientId}`;
+                        }
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                } else {
+                    showResult(data);
+                    // Reload page immediately after showing result to update risk level in table
+                    setTimeout(() => {
+                        closeModal();
+                        location.reload();
+                    }, 5000); // Reload after 5 seconds
+                }
+            })
+            .catch(error => {
+                btn.disabled = false;
+                btn.textContent = 'Predict';
+                alert('Prediction failed: ' + error);
+            });
+        }
+        
+        function showResult(data) {
+            // Determine risk color and icon
+            let riskColor = '#28a745';
+            let riskIcon = '✓';
+            let riskBadge = 'success';
+            
+            if (data.risk_level === 'Very High' || data.risk_level === 'High') {
+                riskColor = '#dc3545';
+                riskIcon = '⚠';
+                riskBadge = 'danger';
+            } else if (data.risk_level === 'Moderate') {
+                riskColor = '#ffc107';
+                riskIcon = '⚡';
+                riskBadge = 'warning';
+            }
+            
+            // Determine result color
+            let resultColor = data.result === 'Positive' ? '#dc3545' : '#28a745';
+            let resultIcon = data.result === 'Positive' ? '⚠' : '✓';
+            
+            // Generate recommendations based on result
+            let recommendations = '';
+            if (data.result === 'Positive' || data.risk_level === 'High' || data.risk_level === 'Very High') {
+                recommendations = `
+                    <div class="alert alert-danger" style="margin-top: 15px; padding: 15px; border-radius: 8px;">
+                        <h6 style="margin: 0 0 10px 0; color: #721c24;"><strong>⚠ Immediate Actions Required:</strong></h6>
+                        <ul style="margin: 0; padding-left: 20px; color: #721c24;">
+                            <li>Schedule immediate consultation with specialist</li>
+                            <li>Order comprehensive diagnostic tests</li>
+                            <li>Monitor patient symptoms closely</li>
+                            <li>Consider preventive treatment options</li>
+                            <li>Lifestyle modifications recommended</li>
+                        </ul>
+                    </div>
+                `;
+            } else if (data.risk_level === 'Moderate') {
+                recommendations = `
+                    <div class="alert alert-warning" style="margin-top: 15px; padding: 15px; border-radius: 8px;">
+                        <h6 style="margin: 0 0 10px 0; color: #856404;"><strong>⚡ Recommended Actions:</strong></h6>
+                        <ul style="margin: 0; padding-left: 20px; color: #856404;">
+                            <li>Schedule follow-up appointment within 2 weeks</li>
+                            <li>Monitor symptoms and vital signs</li>
+                            <li>Consider preventive measures</li>
+                            <li>Maintain healthy lifestyle habits</li>
+                        </ul>
+                    </div>
+                `;
+            } else {
+                recommendations = `
+                    <div class="alert alert-success" style="margin-top: 15px; padding: 15px; border-radius: 8px;">
+                        <h6 style="margin: 0 0 10px 0; color: #155724;"><strong>✓ Preventive Care:</strong></h6>
+                        <ul style="margin: 0; padding-left: 20px; color: #155724;">
+                            <li>Continue regular health checkups</li>
+                            <li>Maintain current healthy lifestyle</li>
+                            <li>Annual screening recommended</li>
+                            <li>Stay physically active</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            // Generate probability details if available
+            let probabilityDetails = '';
+            if (data.probability_positive !== undefined && data.probability_negative !== undefined) {
+                probabilityDetails = `
+                    <div style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                        <h6 style="color: #0A3D62; margin-bottom: 10px;"><strong>📊 Probability Analysis:</strong></h6>
+                        <div style="margin-bottom: 8px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>Positive:</span>
+                                <span><strong>${data.probability_positive.toFixed(2)}%</strong></span>
+                            </div>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar bg-danger" style="width: ${data.probability_positive}%">${data.probability_positive.toFixed(1)}%</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>Negative:</span>
+                                <span><strong>${data.probability_negative.toFixed(2)}%</strong></span>
+                            </div>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar bg-success" style="width: ${data.probability_negative}%">${data.probability_negative.toFixed(1)}%</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            const content = `
+                <div class="result-box">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h4 style="color: #0A3D62; margin-bottom: 5px;">🏥 Disease Prediction Report</h4>
+                        <p style="color: #666; font-size: 0.9rem; margin: 0;">AI-Powered Medical Analysis</p>
+                    </div>
+                    
+                    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px;">
+                        <h5 style="color: #0A3D62; margin-bottom: 15px; border-bottom: 2px solid #0A3D62; padding-bottom: 8px;">📋 Prediction Summary</h5>
+                        
+                        <div class="result-item" style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong>Disease Type:</strong> 
+                            <span style="color: #0A3D62; font-size: 1.1rem;">${data.disease}</span>
+                        </div>
+                        
+                        <div class="result-item" style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong>Prediction Result:</strong> 
+                            <span style="color: ${resultColor}; font-size: 1.2rem; font-weight: bold;">${resultIcon} ${data.result}</span>
+                        </div>
+                        
+                        <div class="result-item" style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong>Confidence Score:</strong> 
+                            <span style="font-size: 1.1rem; color: #0A3D62;">${data.confidence.toFixed(2)}%</span>
+                        </div>
+                        
+                        <div class="result-item" style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong>Risk Level:</strong> 
+                            <span class="badge bg-${riskBadge}" style="font-size: 1rem; padding: 8px 15px;">${riskIcon} ${data.risk_level}</span>
+                        </div>
+                    </div>
+                    
+                    ${probabilityDetails}
+                    
+                    ${recommendations}
+                    
+                    <div style="margin-top: 20px; padding: 15px; background: #e7f3ff; border-left: 4px solid #0A3D62; border-radius: 4px;">
+                        <h6 style="color: #0A3D62; margin-bottom: 8px;"><strong>ℹ️ Important Notes:</strong></h6>
+                        <ul style="margin: 0; padding-left: 20px; color: #0A3D62; font-size: 0.9rem;">
+                            <li>This is an AI-assisted prediction, not a final diagnosis</li>
+                            <li>Clinical judgment and additional tests are required</li>
+                            <li>Consult with medical specialists for treatment plan</li>
+                            <li>Patient history and symptoms should be considered</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-top: 20px; text-align: center; padding: 12px; background: #f8f9fa; border-radius: 8px;">
+                        <p style="margin: 0; color: #666; font-size: 0.9rem;">
+                            <strong>⏱️ Page will refresh in 5 seconds</strong><br>
+                            <span style="font-size: 0.85rem;">Risk level will be updated in the table</span>
+                        </p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modalContent').innerHTML = content;
+            document.getElementById('predictionModal').style.display = 'block';
+        }
+        
+        function closeModal() {
+            document.getElementById('predictionModal').style.display = 'none';
+        }
+        
+        function printReport() {
+            // Get the modal content
+            const content = document.getElementById('modalContent').innerHTML;
+            
+            // Create a new window for printing
+            const printWindow = window.open('', '', 'height=800,width=800');
+            printWindow.document.write('<html><head><title>Disease Prediction Report</title>');
+            printWindow.document.write('<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">');
+            printWindow.document.write('<style>');
+            printWindow.document.write('body { font-family: Arial, sans-serif; padding: 20px; }');
+            printWindow.document.write('.result-box { background: white; }');
+            printWindow.document.write('.result-item { padding: 12px 15px; margin: 8px 0; background: #f8f9fa; border-left: 4px solid #0A3D62; border-radius: 6px; }');
+            printWindow.document.write('@media print { body { padding: 0; } }');
+            printWindow.document.write('</style>');
+            printWindow.document.write('</head><body>');
+            printWindow.document.write('<div style="text-align: center; margin-bottom: 20px;">');
+            printWindow.document.write('<h2 style="color: #0A3D62;">CyberCare Hospital</h2>');
+            printWindow.document.write('<p>Disease Prediction Report</p>');
+            printWindow.document.write('<p>Generated: ' + new Date().toLocaleString() + '</p>');
+            printWindow.document.write('</div>');
+            printWindow.document.write(content);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.print();
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('predictionModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

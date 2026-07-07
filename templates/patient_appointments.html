@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments - CyberCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8f4f8 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #0A3D62 0%, #3C6382 100%);
+            padding: 15px 0;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        .btn-back {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .btn-back:hover {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .page-header {
+            background: white;
+            border-radius: 12px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border-left: 4px solid #0A3D62;
+        }
+        .page-header h2 {
+            color: #0A3D62;
+            font-weight: 700;
+            margin: 0;
+        }
+        .appointment-grid {
+            display: grid;
+            gap: 20px;
+        }
+        .appointment-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            gap: 25px;
+            transition: all 0.3s ease;
+            border-left: 4px solid #0A3D62;
+        }
+        .appointment-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+        }
+        .appointment-date {
+            background: linear-gradient(135deg, #0A3D62 0%, #3C6382 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            min-width: 100px;
+        }
+        .date-day {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .date-month {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+        .appointment-details {
+            flex: 1;
+        }
+        .appointment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        .appointment-title {
+            color: #0A3D62;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        .appointment-doctor {
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+        .appointment-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .info-icon {
+            width: 35px;
+            height: 35px;
+            background: #f8fafc;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+        .info-content {
+            flex: 1;
+        }
+        .info-label {
+            color: #64748b;
+            font-size: 0.8rem;
+        }
+        .info-value {
+            color: #334155;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .badge-scheduled {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .badge-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .badge-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+            background: white;
+            border-radius: 12px;
+        }
+        .empty-state h4 {
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">CyberCare - My Appointments</span>
+            <a href="/patient/dashboard" class="btn-back">Back to Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>My Appointments</h2>
+        </div>
+
+        {% if appointments %}
+        <div class="appointment-grid">
+            {% for appointment in appointments %}
+            <div class="appointment-card">
+                <div class="appointment-date">
+                    <div class="date-day">{{ appointment.appointment_date.strftime('%d') if appointment.appointment_date else '00' }}</div>
+                    <div class="date-month">{{ appointment.appointment_date.strftime('%b %Y') if appointment.appointment_date else 'N/A' }}</div>
+                </div>
+
+                <div class="appointment-details">
+                    <div class="appointment-header">
+                        <div>
+                            <div class="appointment-title">Appointment #{{ appointment.id }}</div>
+                            <div class="appointment-doctor">With Dr. {{ appointment.doctor_name }}</div>
+                        </div>
+                        <span class="badge badge-{{ appointment.status }}">{{ appointment.status|upper }}</span>
+                    </div>
+
+                    <div class="appointment-info">
+                        <div class="info-item">
+                            <div class="info-icon">🕐</div>
+                            <div class="info-content">
+                                <div class="info-label">Time</div>
+                                <div class="info-value">{{ appointment.appointment_time if appointment.appointment_time else 'Not set' }}</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon">📍</div>
+                            <div class="info-content">
+                                <div class="info-label">Location</div>
+                                <div class="info-value">Consultation Room</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h4>No Appointments Found</h4>
+            <p>You don't have any appointments scheduled. Contact your doctor to book an appointment.</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

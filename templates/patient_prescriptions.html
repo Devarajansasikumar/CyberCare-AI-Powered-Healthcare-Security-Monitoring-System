@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Prescriptions - CyberCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8f4f8 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #0A3D62 0%, #3C6382 100%);
+            padding: 15px 0;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        .btn-back {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .btn-back:hover {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .page-header {
+            background: white;
+            border-radius: 12px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border-left: 4px solid #0A3D62;
+        }
+        .page-header h2 {
+            color: #0A3D62;
+            font-weight: 700;
+            margin: 0;
+        }
+        .prescription-grid {
+            display: grid;
+            gap: 20px;
+        }
+        .prescription-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border-left: 4px solid #0A3D62;
+            transition: all 0.3s ease;
+        }
+        .prescription-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+        }
+        .prescription-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f4f8;
+        }
+        .prescription-info h4 {
+            color: #0A3D62;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .prescription-meta {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        .prescription-date {
+            text-align: right;
+        }
+        .date-label {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-bottom: 3px;
+        }
+        .date-value {
+            color: #0A3D62;
+            font-weight: 600;
+        }
+        .prescription-content {
+            margin-bottom: 15px;
+        }
+        .content-section {
+            margin-bottom: 15px;
+        }
+        .content-label {
+            color: #64748b;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .content-value {
+            color: #334155;
+            line-height: 1.6;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+            background: white;
+            border-radius: 12px;
+        }
+        .empty-state h4 {
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">CyberCare - My Prescriptions</span>
+            <a href="/patient/dashboard" class="btn-back">Back to Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>My Prescriptions</h2>
+        </div>
+
+        {% if prescriptions %}
+        <div class="prescription-grid">
+            {% for prescription in prescriptions %}
+            <div class="prescription-card">
+                <div class="prescription-header">
+                    <div class="prescription-info">
+                        <h4>Prescription #{{ prescription.id }}</h4>
+                        <div class="prescription-meta">Prescribed by Dr. {{ prescription.doctor_name }}</div>
+                    </div>
+                    <div class="prescription-date">
+                        <div class="date-label">Date</div>
+                        <div class="date-value">{{ prescription.created_at.strftime('%d %b %Y') if prescription.created_at else 'N/A' }}</div>
+                    </div>
+                </div>
+
+                <div class="prescription-content">
+                    <div class="content-section">
+                        <div class="content-label">Diagnosis</div>
+                        <div class="content-value">{{ prescription.diagnosis }}</div>
+                    </div>
+
+                    <div class="content-section">
+                        <div class="content-label">Medicines</div>
+                        <div class="content-value">{{ prescription.medicines }}</div>
+                    </div>
+
+                    {% if prescription.notes %}
+                    <div class="content-section">
+                        <div class="content-label">Notes</div>
+                        <div class="content-value">{{ prescription.notes }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h4>No Prescriptions Found</h4>
+            <p>You don't have any prescriptions yet. Visit your doctor to get a prescription.</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

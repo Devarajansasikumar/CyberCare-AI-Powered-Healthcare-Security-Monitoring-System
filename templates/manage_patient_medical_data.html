@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Patient Medical Data</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f0f4f8; font-family: 'Inter', sans-serif; }
+        .navbar { background: linear-gradient(135deg, #0A3D62 0%, #3C6382 100%); padding: 15px 0; }
+        .navbar-brand { color: white !important; font-weight: 700; }
+        .btn-back { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 8px 20px; border-radius: 6px; text-decoration: none; }
+        .container { max-width: 900px; margin: 30px auto; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .card-header { background: #0A3D62; color: white; font-weight: 600; padding: 15px 20px; border-radius: 12px 12px 0 0 !important; }
+        .form-label { font-weight: 600; color: #0A3D62; margin-top: 10px; }
+        .btn-save { background: #0A3D62; color: white; padding: 12px 30px; border: none; border-radius: 6px; font-weight: 600; }
+        .btn-save:hover { background: #3C6382; color: white; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">Manage Medical Data - {{ patient.patient_name }}</span>
+            <a href="/doctor/view_records" class="btn-back">Back to Patient List</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">Patient Information</div>
+            <div class="card-body">
+                <p><strong>Name:</strong> {{ patient.patient_name }}</p>
+                <p><strong>Age:</strong> {{ patient.age }}</p>
+                <p><strong>Specialization:</strong> {{ patient.specialization }}</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Medical Parameters - {{ patient.specialization }}</div>
+            <div class="card-body">
+                <form id="medicalForm">
+                    <input type="hidden" id="patientId" value="{{ patient.patient_id }}">
+                    <input type="hidden" id="specialization" value="{{ patient.specialization }}">
+                    <div id="formFields"></div>
+                    <button type="submit" class="btn btn-save mt-3">Save Medical Data</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const formFields = {
+            'Cardiology': [
+                {name: 'sex', label: 'Sex (0=Female, 1=Male)', type: 'number', min: 0, max: 1},
+                {name: 'cp', label: 'Chest Pain Type (0-3)', type: 'number', min: 0, max: 3},
+                {name: 'trestbps', label: 'Resting Blood Pressure', type: 'number', min: 80, max: 200},
+                {name: 'chol', label: 'Cholesterol (mg/dl)', type: 'number', min: 100, max: 600},
+                {name: 'fbs', label: 'Fasting Blood Sugar >120 (0=No, 1=Yes)', type: 'number', min: 0, max: 1},
+                {name: 'restecg', label: 'Resting ECG (0-2)', type: 'number', min: 0, max: 2},
+                {name: 'thalach', label: 'Max Heart Rate', type: 'number', min: 60, max: 220},
+                {name: 'exang', label: 'Exercise Induced Angina (0=No, 1=Yes)', type: 'number', min: 0, max: 1},
+                {name: 'oldpeak', label: 'ST Depression', type: 'number', step: '0.1', min: 0, max: 10},
+                {name: 'slope', label: 'Slope (0-2)', type: 'number', min: 0, max: 2},
+                {name: 'ca', label: 'Number of Major Vessels (0-3)', type: 'number', min: 0, max: 3},
+                {name: 'thal', label: 'Thalassemia (0-3)', type: 'number', min: 0, max: 3}
+            ],
+            'Neurology': [
+                {name: 'mdvp_fo_hz', label: 'MDVP:Fo(Hz)', type: 'number', step: '0.01'},
+                {name: 'mdvp_fhi_hz', label: 'MDVP:Fhi(Hz)', type: 'number', step: '0.01'},
+                {name: 'mdvp_flo_hz', label: 'MDVP:Flo(Hz)', type: 'number', step: '0.01'},
+                {name: 'mdvp_jitter_percent', label: 'MDVP:Jitter(%)', type: 'number', step: '0.00001'},
+                {name: 'mdvp_jitter_abs', label: 'MDVP:Jitter(Abs)', type: 'number', step: '0.000001'},
+                {name: 'mdvp_rap', label: 'MDVP:RAP', type: 'number', step: '0.00001'},
+                {name: 'mdvp_ppq', label: 'MDVP:PPQ', type: 'number', step: '0.00001'},
+                {name: 'jitter_ddp', label: 'Jitter:DDP', type: 'number', step: '0.00001'},
+                {name: 'mdvp_shimmer', label: 'MDVP:Shimmer', type: 'number', step: '0.00001'},
+                {name: 'mdvp_shimmer_db', label: 'MDVP:Shimmer(dB)', type: 'number', step: '0.001'},
+                {name: 'shimmer_apq3', label: 'Shimmer:APQ3', type: 'number', step: '0.00001'},
+                {name: 'shimmer_apq5', label: 'Shimmer:APQ5', type: 'number', step: '0.00001'},
+                {name: 'mdvp_apq', label: 'MDVP:APQ', type: 'number', step: '0.00001'},
+                {name: 'shimmer_dda', label: 'Shimmer:DDA', type: 'number', step: '0.00001'},
+                {name: 'nhr', label: 'NHR', type: 'number', step: '0.00001'},
+                {name: 'hnr', label: 'HNR', type: 'number', step: '0.01'},
+                {name: 'rpde', label: 'RPDE', type: 'number', step: '0.00001'},
+                {name: 'dfa', label: 'DFA', type: 'number', step: '0.00001'},
+                {name: 'spread1', label: 'Spread1', type: 'number', step: '0.00001'},
+                {name: 'spread2', label: 'Spread2', type: 'number', step: '0.00001'},
+                {name: 'd2', label: 'D2', type: 'number', step: '0.00001'},
+                {name: 'ppe', label: 'PPE', type: 'number', step: '0.00001'}
+            ],
+            'Orthopedics': [
+                {name: 'pelvic_incidence', label: 'Pelvic Incidence', type: 'number', step: '0.01'},
+                {name: 'pelvic_tilt', label: 'Pelvic Tilt', type: 'number', step: '0.01'},
+                {name: 'lumbar_lordosis_angle', label: 'Lumbar Lordosis Angle', type: 'number', step: '0.01'},
+                {name: 'sacral_slope', label: 'Sacral Slope', type: 'number', step: '0.01'},
+                {name: 'pelvic_radius', label: 'Pelvic Radius', type: 'number', step: '0.01'},
+                {name: 'degree_spondylolisthesis', label: 'Degree Spondylolisthesis', type: 'number', step: '0.01'}
+            ],
+            'Dermatology': [
+                {name: 'erythema', label: 'Erythema (0-3)', type: 'number', min: 0, max: 3},
+                {name: 'scaling', label: 'Scaling (0-3)', type: 'number', min: 0, max: 3},
+                {name: 'definite_borders', label: 'Definite Borders (0-3)', type: 'number', min: 0, max: 3},
+                {name: 'itching', label: 'Itching (0-3)', type: 'number', min: 0, max: 3},
+                {name: 'koebner_phenomenon', label: 'Koebner Phenomenon (0-3)', type: 'number', min: 0, max: 3}
+            ]
+        };
+
+        const specialization = document.getElementById('specialization').value;
+        const fields = formFields[specialization] || [];
+        const formFieldsDiv = document.getElementById('formFields');
+
+        // Load existing data
+        fetch(`/api/get_medical_params/${document.getElementById('patientId').value}`)
+            .then(response => response.json())
+            .then(data => {
+                fields.forEach(field => {
+                    const div = document.createElement('div');
+                    div.className = 'mb-3';
+                    const value = data.params && data.params[field.name] ? data.params[field.name] : '';
+                    div.innerHTML = `
+                        <label class="form-label">${field.label}</label>
+                        <input type="${field.type}" class="form-control" id="${field.name}" value="${value}"
+                               ${field.min !== undefined ? `min="${field.min}"` : ''}
+                               ${field.max !== undefined ? `max="${field.max}"` : ''}
+                               ${field.step ? `step="${field.step}"` : ''} required>
+                    `;
+                    formFieldsDiv.appendChild(div);
+                });
+            });
+
+        document.getElementById('medicalForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const medicalData = {};
+            fields.forEach(field => {
+                medicalData[field.name] = parseFloat(document.getElementById(field.name).value);
+            });
+
+            const response = await fetch('/api/save_medical_params', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    patient_id: document.getElementById('patientId').value,
+                    specialization: specialization,
+                    params: medicalData
+                })
+            });
+
+            const result = await response.json();
+            
+            if (result.error) {
+                alert('Error: ' + result.error);
+            } else {
+                alert('Medical data saved successfully!');
+                window.location.href = '/doctor/view_records';
+            }
+        });
+    </script>
+</body>
+</html>

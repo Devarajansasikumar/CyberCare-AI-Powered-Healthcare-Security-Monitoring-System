@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Model Management - CyberCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #f0f4f8;
+            font-family: 'Inter', sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #0A3D62 0%, #3C6382 100%);
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .btn-back {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .btn-back:hover {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .header-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid #0A3D62;
+        }
+        .header-card h2 {
+            color: #0A3D62;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .header-card p {
+            color: #6c757d;
+            font-size: 0.95rem;
+            margin: 0;
+        }
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+            background: white;
+        }
+        .card-header {
+            background: #0A3D62;
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            padding: 15px 20px;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+        .card-body {
+            padding: 30px;
+        }
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #0A3D62;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        .info-box h5 {
+            color: #0A3D62;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .info-box p {
+            color: #6c757d;
+            margin: 0;
+            line-height: 1.6;
+        }
+        .info-box ul {
+            color: #6c757d;
+            margin: 10px 0 0 20px;
+        }
+        .btn-train {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        .btn-train:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        .btn-train:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        .alert {
+            border-radius: 6px;
+            border: none;
+        }
+        .spinner-border {
+            width: 1.5rem;
+            height: 1.5rem;
+            border-width: 0.2em;
+        }
+        .model-status {
+            background: #e8f5e9;
+            border: 1px solid #28a745;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        .model-status h6 {
+            color: #28a745;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .model-status p {
+            color: #6c757d;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">ML Model Management</span>
+            <a href="/admin/dashboard" class="btn-back">Back to Admin</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="header-card">
+            <h2>Anomaly Detection Model</h2>
+            <p>Train and manage the machine learning model for security threat detection</p>
+        </div>
+        
+        <div id="success-alert" class="alert alert-success" style="display: none;">
+            <strong>Success!</strong> Model trained successfully.
+        </div>
+        
+        <div id="error-alert" class="alert alert-danger" style="display: none;">
+            <strong>Error!</strong> <span id="error-message"></span>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                Model Information
+            </div>
+            <div class="card-body">
+                <div class="model-status">
+                    <h6>Current Model Status</h6>
+                    <p>Model file: <strong>model.pkl</strong></p>
+                    <p>Algorithm: <strong>Isolation Forest</strong></p>
+                    <p>Purpose: <strong>Anomaly Detection in User Behavior</strong></p>
+                </div>
+                
+                <div class="info-box">
+                    <h5>What does this model do?</h5>
+                    <p>The Isolation Forest algorithm analyzes user behavior patterns to detect suspicious activities such as:</p>
+                    <ul>
+                        <li>Unusual login frequency</li>
+                        <li>Excessive failed login attempts</li>
+                        <li>Abnormal file download patterns</li>
+                        <li>Suspicious session behavior</li>
+                        <li>Data tampering attempts</li>
+                    </ul>
+                </div>
+                
+                <div class="info-box">
+                    <h5>When should you retrain the model?</h5>
+                    <ul>
+                        <li>After adding new users to the system</li>
+                        <li>When behavior patterns change significantly</li>
+                        <li>If you notice false positives in alerts</li>
+                        <li>Periodically (recommended: monthly)</li>
+                    </ul>
+                </div>
+                
+                <div class="info-box">
+                    <h5>Training Features</h5>
+                    <p>The model uses the following features to detect anomalies:</p>
+                    <ul>
+                        <li><strong>Login Frequency:</strong> Number of logins in 24 hours</li>
+                        <li><strong>Failed Attempts:</strong> Failed login count in 24 hours</li>
+                        <li><strong>Downloads:</strong> File download count in 24 hours</li>
+                        <li><strong>Actions per Session:</strong> Average actions per session</li>
+                        <li><strong>Session Duration:</strong> Average session length</li>
+                    </ul>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <button class="btn btn-train" id="train-btn" onclick="trainModel()">
+                        <span id="train-text">Train Model Now</span>
+                        <span id="train-spinner" style="display: none;">
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                            Training...
+                        </span>
+                    </button>
+                </div>
+                
+                <div class="alert alert-warning mt-3">
+                    <strong>Note:</strong> Training may take 10-30 seconds depending on the amount of data. Do not close this page during training.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function trainModel() {
+            const btn = document.getElementById('train-btn');
+            const trainText = document.getElementById('train-text');
+            const trainSpinner = document.getElementById('train-spinner');
+            const successAlert = document.getElementById('success-alert');
+            const errorAlert = document.getElementById('error-alert');
+            
+            // Hide alerts
+            successAlert.style.display = 'none';
+            errorAlert.style.display = 'none';
+            
+            // Disable button and show spinner
+            btn.disabled = true;
+            trainText.style.display = 'none';
+            trainSpinner.style.display = 'inline';
+            
+            fetch('/api/train_model', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Re-enable button
+                btn.disabled = false;
+                trainText.style.display = 'inline';
+                trainSpinner.style.display = 'none';
+                
+                if (data.success) {
+                    successAlert.style.display = 'block';
+                    window.scrollTo(0, 0);
+                } else {
+                    errorAlert.style.display = 'block';
+                    document.getElementById('error-message').textContent = data.error || 'Unknown error occurred';
+                    window.scrollTo(0, 0);
+                }
+            })
+            .catch(error => {
+                // Re-enable button
+                btn.disabled = false;
+                trainText.style.display = 'inline';
+                trainSpinner.style.display = 'none';
+                
+                errorAlert.style.display = 'block';
+                document.getElementById('error-message').textContent = 'Network error: ' + error;
+                window.scrollTo(0, 0);
+            });
+        }
+    </script>
+</body>
+</html>

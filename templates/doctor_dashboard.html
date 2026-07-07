@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Staff Portal - CyberCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #f0f4f8;
+            font-family: 'Inter', sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #0A3D62 0%, #3C6382 100%);
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .user-info {
+            color: white;
+            font-size: 0.95rem;
+        }
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 20px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .welcome-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid #0A3D62;
+        }
+        .welcome-card h2 {
+            color: #0A3D62;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .welcome-card p {
+            color: #6c757d;
+            margin: 0;
+        }
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        }
+        .card-header {
+            background: #0A3D62;
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            padding: 15px 20px;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+        .card-body {
+            padding: 25px;
+        }
+        .card-body p {
+            color: #6c757d;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .btn-primary {
+            background: #0A3D62;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+        .btn-primary:hover {
+            background: #3C6382;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">CyberCare Medical Staff Portal</span>
+            <div>
+                <span class="user-info me-3">Dr. {{ user.username }}</span>
+                <a href="/logout" class="btn btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="dashboard-container">
+        <div class="welcome-card">
+            <h2>Welcome, Dr. {{ user.username }}</h2>
+            <p>Manage patient records and medical procedures</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        Patient Records
+                    </div>
+                    <div class="card-body">
+                        <p>Access and manage patient medical records and treatment history.</p>
+                        <a href="/doctor/view_records" class="btn btn-primary">View Records</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        Appointments
+                    </div>
+                    <div class="card-body">
+                        <p>View your schedule and manage patient appointments.</p>
+                        <a href="/doctor/schedule_appointment" class="btn btn-primary">Schedule Appointment</a>
+                        <a href="/doctor/view_schedule" class="btn btn-primary">View Schedule</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        Prescriptions
+                    </div>
+                    <div class="card-body">
+                        <p>Create and manage patient prescriptions and medication orders.</p>
+                        <a href="/doctor/update_prescription" class="btn btn-primary">Add Prescription</a>
+                        <a href="/doctor/view_all_prescriptions" class="btn btn-primary">View All</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        Lab Orders
+                    </div>
+                    <div class="card-body">
+                        <p>Order laboratory tests and view diagnostic results for patients.</p>
+                        <a href="/doctor/order_tests" class="btn btn-primary">Order Tests</a>
+                        <a href="/doctor/view_all_lab_orders" class="btn btn-primary">View All</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function accessFile(fileName, action) {
+            fetch('/file/access', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({file_name: fileName, action: action})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.alerts && data.alerts.length > 0) {
+                    alert('Security Notice: ' + data.alerts.join(', '));
+                } else {
+                    alert('File accessed successfully: ' + fileName);
+                }
+            });
+        }
+        
+        function modifyData(table, field, oldVal, newVal) {
+            fetch('/data/modify', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    table_name: table,
+                    field_name: field,
+                    old_value: oldVal,
+                    new_value: newVal
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.alerts && data.alerts.length > 0) {
+                    alert('Security Notice: ' + data.alerts.join(', '));
+                } else {
+                    alert('Data updated successfully');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

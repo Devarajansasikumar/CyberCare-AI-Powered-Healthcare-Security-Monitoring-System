@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Portal - CyberCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e8f4f8 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .container-custom {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 30px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #0A3D62;
+        }
+
+        .back-link svg {
+            margin-right: 8px;
+        }
+
+        .page-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+        }
+
+        .page-subtitle {
+            font-size: 1.15rem;
+            color: #64748b;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .role-card {
+            background: white;
+            border-radius: 24px;
+            padding: 45px 35px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .role-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(135deg, #0A3D62 0%, #1e5f8a 100%);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .role-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.12);
+            border-color: #0A3D62;
+        }
+
+        .role-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .role-icon-wrapper {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #0A3D62 0%, #1e5f8a 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(10, 61, 98, 0.25);
+            transition: all 0.4s ease;
+        }
+
+        .role-card:hover .role-icon-wrapper {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 15px 40px rgba(10, 61, 98, 0.35);
+        }
+
+        .role-icon {
+            font-size: 2.5rem;
+        }
+
+        .role-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 12px;
+        }
+
+        .role-description {
+            font-size: 1rem;
+            color: #64748b;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .role-features {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 30px;
+        }
+
+        .role-features li {
+            font-size: 0.9rem;
+            color: #64748b;
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+        }
+
+        .role-features li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #0A3D62;
+            font-weight: 700;
+        }
+
+        .specialization-wrapper {
+            margin-bottom: 25px;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .role-card.doctor:hover .specialization-wrapper {
+            opacity: 1;
+            max-height: 100px;
+        }
+
+        .specialization-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1a202c;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .specialization-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: #1a202c;
+            background: #f8fafc;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .specialization-select:focus {
+            outline: none;
+            border-color: #0A3D62;
+            background: white;
+        }
+
+        .btn-access-role {
+            width: 100%;
+            background: linear-gradient(135deg, #0A3D62 0%, #1e5f8a 100%);
+            color: white;
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(10, 61, 98, 0.2);
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+
+        .btn-access-role:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(10, 61, 98, 0.3);
+            color: white;
+        }
+
+        .security-notice {
+            text-align: center;
+            margin-top: 50px;
+            padding: 25px;
+            background: white;
+            border-radius: 16px;
+            border-left: 4px solid #0A3D62;
+        }
+
+        .security-notice-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1a202c;
+            margin-bottom: 8px;
+        }
+
+        .security-notice-text {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin: 0;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .animate-delay-1 {
+            animation-delay: 0.1s;
+            animation-fill-mode: both;
+        }
+
+        .animate-delay-2 {
+            animation-delay: 0.2s;
+            animation-fill-mode: both;
+        }
+
+        .animate-delay-3 {
+            animation-delay: 0.3s;
+            animation-fill-mode: both;
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            .roles-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-custom">
+        <div class="header-section animate-fade-in">
+            <a href="/" class="back-link">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Back to Home
+            </a>
+            <h1 class="page-title">Choose Your Portal</h1>
+            <p class="page-subtitle">Select your role to access the CyberCare security platform with appropriate permissions and features</p>
+        </div>
+
+        <div class="roles-grid">
+            <div class="role-card animate-fade-in animate-delay-1">
+                <div class="role-icon-wrapper">
+                    <div class="role-icon">👤</div>
+                </div>
+                <h2 class="role-title">Patient Portal</h2>
+                <p class="role-description">Access your personal medical records, test results, and appointment information securely.</p>
+                <ul class="role-features">
+                    <li>View medical history</li>
+                    <li>Download prescriptions</li>
+                    <li>Access lab results</li>
+                    <li>Manage appointments</li>
+                </ul>
+                <a href="/login/patient" class="btn-access-role">Access Patient Portal</a>
+            </div>
+
+            <div class="role-card doctor animate-fade-in animate-delay-2">
+                <div class="role-icon-wrapper">
+                    <div class="role-icon">⚕️</div>
+                </div>
+                <h2 class="role-title">Medical Staff</h2>
+                <p class="role-description">Comprehensive access to patient management, medical records, and clinical workflows.</p>
+                <ul class="role-features">
+                    <li>Patient record management</li>
+                    <li>Prescription creation</li>
+                    <li>Lab order processing</li>
+                    <li>Clinical documentation</li>
+                </ul>
+                <div class="specialization-wrapper">
+                    <label class="specialization-label">Specialization</label>
+                    <select class="specialization-select">
+                        <option value="">Select your specialty</option>
+                        <option value="general">General Physician</option>
+                        <option value="cardiology">Cardiologist</option>
+                        <option value="neurology">Neurologist</option>
+                        <option value="orthopedics">Orthopedic Surgeon</option>
+                        <option value="pediatrics">Pediatrician</option>
+                        <option value="radiology">Radiologist</option>
+                    </select>
+                </div>
+                <a href="/login/doctor" class="btn-access-role">Access Staff Portal</a>
+            </div>
+
+            <div class="role-card animate-fade-in animate-delay-3">
+                <div class="role-icon-wrapper">
+                    <div class="role-icon">🔬</div>
+                </div>
+                <h2 class="role-title">Lab Technician</h2>
+                <p class="role-description">Manage laboratory test orders, upload results, and maintain quality control standards.</p>
+                <ul class="role-features">
+                    <li>Process lab orders</li>
+                    <li>Upload test results</li>
+                    <li>Quality assurance</li>
+                    <li>Report generation</li>
+                </ul>
+                <a href="/login/lab_technician" class="btn-access-role">Access Lab Portal</a>
+            </div>
+
+            <div class="role-card animate-fade-in animate-delay-3">
+                <div class="role-icon-wrapper">
+                    <div class="role-icon">🔐</div>
+                </div>
+                <h2 class="role-title">Administrator</h2>
+                <p class="role-description">Full system access with security monitoring, user management, and analytics capabilities.</p>
+                <ul class="role-features">
+                    <li>Security operations center</li>
+                    <li>User access management</li>
+                    <li>System configuration</li>
+                    <li>Audit trail analysis</li>
+                </ul>
+                <a href="/login/admin" class="btn-access-role">Access Admin Portal</a>
+            </div>
+        </div>
+
+        <div class="security-notice animate-fade-in">
+            <div class="security-notice-title">🔒 Secure Authentication</div>
+            <p class="security-notice-text">All access attempts are monitored and logged. Multi-factor authentication is required for sensitive operations.</p>
+        </div>
+    </div>
+</body>
+</html>

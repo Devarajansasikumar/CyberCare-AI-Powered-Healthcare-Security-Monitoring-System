@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Center - CyberCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #f0f4f8; font-family: 'Inter', sans-serif; }
+        .navbar { background: linear-gradient(135deg, #0A3D62 0%, #3C6382 100%); padding: 15px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .navbar-brand { color: white !important; font-weight: 700; font-size: 1.2rem; }
+        .btn-nav { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 8px 20px; border-radius: 6px; transition: all 0.3s ease; }
+        .btn-nav:hover { background: rgba(255,255,255,0.3); color: white; }
+        .container-fluid { max-width: 1600px; margin: 20px auto; padding: 0 20px; }
+        .header-card { background: white; border-radius: 10px; padding: 20px 30px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-left: 4px solid #0A3D62; }
+        .header-card h2 { color: #0A3D62; font-size: 1.6rem; font-weight: 700; margin-bottom: 5px; }
+        .header-card p { color: #6c757d; font-size: 0.9rem; margin: 0; }
+        .card { border: none; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; background: white; }
+        .card-header { background: #0A3D62; color: white; border-radius: 10px 10px 0 0 !important; padding: 12px 20px; font-weight: 600; font-size: 0.95rem; }
+        .card-body { padding: 20px; }
+        .filter-section { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .filter-label { font-weight: 600; color: #0A3D62; font-size: 0.85rem; margin-bottom: 5px; display: block; }
+        .form-control, .form-select { border: 2px solid #dee2e6; border-radius: 6px; padding: 8px 12px; font-size: 0.9rem; }
+        .form-control:focus, .form-select:focus { border-color: #0A3D62; box-shadow: 0 0 0 0.2rem rgba(10, 61, 98, 0.15); }
+        .btn-action { padding: 8px 20px; border-radius: 6px; font-size: 0.9rem; font-weight: 600; border: none; transition: all 0.3s ease; }
+        .btn-search { background: #0A3D62; color: white; }
+        .btn-search:hover { background: #3C6382; }
+        .btn-reset { background: #6c757d; color: white; }
+        .btn-reset:hover { background: #5a6268; }
+        .btn-export { background: #28a745; color: white; }
+        .btn-export:hover { background: #218838; }
+        .log-item { padding: 12px; border-radius: 6px; margin-bottom: 10px; border-left: 3px solid; background: #f8f9fa; font-size: 0.85rem; }
+        .log-success { border-color: #28a745; }
+        .log-failed { border-color: #dc3545; }
+        .log-warning { border-color: #ffc107; }
+        .log-info { border-color: #0A3D62; }
+        .log-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+        .log-user { font-weight: 600; color: #0A3D62; }
+        .log-time { color: #6c757d; font-size: 0.8rem; }
+        .log-details { color: #495057; line-height: 1.5; }
+        .badge-pill { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; }
+        .scroll-container { max-height: 600px; overflow-y: auto; padding-right: 5px; }
+        .scroll-container::-webkit-scrollbar { width: 6px; }
+        .scroll-container::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .scroll-container::-webkit-scrollbar-thumb { background: #0A3D62; border-radius: 10px; }
+        .empty-state { text-align: center; padding: 40px; color: #6c757d; }
+        .stat-box { text-align: center; padding: 15px; border-radius: 8px; background: #f8f9fa; }
+        .stat-number { font-size: 1.8rem; font-weight: 700; color: #0A3D62; }
+        .stat-label { color: #6c757d; font-size: 0.85rem; font-weight: 500; }
+        .loading { display: none; text-align: center; padding: 20px; color: #0A3D62; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">Audit Center</span>
+            <div>
+                <a href="/admin/ml_security" class="btn btn-nav me-2">ML Security</a>
+                <a href="/admin/dashboard" class="btn btn-nav me-2">Admin Portal</a>
+                <a href="/logout" class="btn btn-nav">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container-fluid">
+        <div class="header-card">
+            <h2>Comprehensive Audit Log System</h2>
+            <p>Advanced search, filtering, and export capabilities for security audit trails</p>
+        </div>
+        
+        <!-- Stats Row -->
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <div class="stat-box">
+                    <div class="stat-number" id="stat-total">0</div>
+                    <div class="stat-label">Total Logs (24h)</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-box">
+                    <div class="stat-number" id="stat-users">0</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-box">
+                    <div class="stat-number" id="stat-failed">0</div>
+                    <div class="stat-label">Failed Actions</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-box">
+                    <div class="stat-number" id="stat-critical">0</div>
+                    <div class="stat-label">Critical Events</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Search & Filter Section -->
+        <div class="card">
+            <div class="card-header">
+                Advanced Search & Filters
+                <button class="btn btn-action btn-export float-end" onclick="exportLogs()">Export CSV</button>
+            </div>
+            <div class="card-body">
+                <div class="filter-section">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label class="filter-label">Username</label>
+                            <input type="text" class="form-control" id="filter-username" placeholder="Enter username">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="filter-label">Action Type</label>
+                            <select class="form-select" id="filter-action-type">
+                                <option value="">All Actions</option>
+                                <option value="login">Login</option>
+                                <option value="logout">Logout</option>
+                                <option value="access">Access</option>
+                                <option value="modify">Modify</option>
+                                <option value="delete">Delete</option>
+                                <option value="create">Create</option>
+                                <option value="download">Download</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="filter-label">Status</label>
+                            <select class="form-select" id="filter-status">
+                                <option value="">All Status</option>
+                                <option value="success">Success</option>
+                                <option value="failed">Failed</option>
+                                <option value="warning">Warning</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="filter-label">Severity</label>
+                            <select class="form-select" id="filter-severity">
+                                <option value="">All Severity</option>
+                                <option value="critical">Critical</option>
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-3">
+                            <label class="filter-label">Role</label>
+                            <select class="form-select" id="filter-role">
+                                <option value="">All Roles</option>
+                                <option value="admin">Admin</option>
+                                <option value="doctor">Doctor</option>
+                                <option value="patient">Patient</option>
+                                <option value="lab_technician">Lab Technician</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="filter-label">IP Address</label>
+                            <input type="text" class="form-control" id="filter-ip" placeholder="Enter IP address">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="filter-label">Date From</label>
+                            <input type="date" class="form-control" id="filter-date-from">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="filter-label">Date To</label>
+                            <input type="date" class="form-control" id="filter-date-to">
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-12 text-end">
+                            <button class="btn btn-action btn-reset me-2" onclick="resetFilters()">Reset</button>
+                            <button class="btn btn-action btn-search" onclick="searchLogs()">Search</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="loading" id="loading">Loading audit logs...</div>
+                
+                <div id="results-info" class="mb-2" style="color: #6c757d; font-size: 0.9rem;"></div>
+                
+                <div class="scroll-container" id="logs-container">
+                    <div class="empty-state">Use filters above to search audit logs</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentFilters = {};
+        
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/audit/statistics?hours=24');
+                const data = await response.json();
+                
+                document.getElementById('stat-total').textContent = data.total_logs || 0;
+                document.getElementById('stat-users').textContent = data.unique_users || 0;
+                document.getElementById('stat-failed').textContent = data.failed_actions || 0;
+                document.getElementById('stat-critical').textContent = data.critical_events || 0;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Search logs
+        async function searchLogs() {
+            const filters = {
+                username: document.getElementById('filter-username').value,
+                action_type: document.getElementById('filter-action-type').value,
+                status: document.getElementById('filter-status').value,
+                severity: document.getElementById('filter-severity').value,
+                role: document.getElementById('filter-role').value,
+                ip_address: document.getElementById('filter-ip').value,
+                date_from: document.getElementById('filter-date-from').value,
+                date_to: document.getElementById('filter-date-to').value
+            };
+            
+            // Remove empty filters
+            Object.keys(filters).forEach(key => {
+                if (!filters[key]) delete filters[key];
+            });
+            
+            currentFilters = filters;
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('logs-container').innerHTML = '';
+            
+            try {
+                const response = await fetch('/api/audit/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filters, limit: 100 })
+                });
+                
+                const data = await response.json();
+                
+                document.getElementById('loading').style.display = 'none';
+                
+                if (data.logs && data.logs.length > 0) {
+                    document.getElementById('results-info').textContent = 
+                        `Showing ${data.logs.length} of ${data.total} results`;
+                    
+                    const container = document.getElementById('logs-container');
+                    container.innerHTML = data.logs.map(log => {
+                        const statusClass = log.status === 'success' ? 'log-success' : 
+                                          log.status === 'failed' ? 'log-failed' : 
+                                          log.status === 'warning' ? 'log-warning' : 'log-info';
+                        
+                        const severityColor = log.severity === 'critical' ? '#dc3545' :
+                                            log.severity === 'high' ? '#fd7e14' :
+                                            log.severity === 'medium' ? '#ffc107' : '#28a745';
+                        
+                        return `
+                            <div class="log-item ${statusClass}">
+                                <div class="log-header">
+                                    <div>
+                                        <span class="log-user">${log.username}</span>
+                                        <span class="badge-pill" style="background: ${severityColor}; color: white; margin-left: 8px;">
+                                            ${log.severity.toUpperCase()}
+                                        </span>
+                                        <span class="badge-pill" style="background: #0A3D62; color: white; margin-left: 5px;">
+                                            ${log.role}
+                                        </span>
+                                    </div>
+                                    <span class="log-time">${log.created_at}</span>
+                                </div>
+                                <div class="log-details">
+                                    <strong>${log.action_type.toUpperCase()}:</strong> ${log.action_description}<br>
+                                    <small>IP: ${log.ip_address} | Status: ${log.status}</small>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    document.getElementById('results-info').textContent = '';
+                    document.getElementById('logs-container').innerHTML = 
+                        '<div class="empty-state">No audit logs found matching your criteria</div>';
+                }
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                console.error('Error searching logs:', error);
+                alert('Error loading audit logs');
+            }
+        }
+        
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('filter-username').value = '';
+            document.getElementById('filter-action-type').value = '';
+            document.getElementById('filter-status').value = '';
+            document.getElementById('filter-severity').value = '';
+            document.getElementById('filter-role').value = '';
+            document.getElementById('filter-ip').value = '';
+            document.getElementById('filter-date-from').value = '';
+            document.getElementById('filter-date-to').value = '';
+            
+            document.getElementById('logs-container').innerHTML = 
+                '<div class="empty-state">Use filters above to search audit logs</div>';
+            document.getElementById('results-info').textContent = '';
+            currentFilters = {};
+        }
+        
+        // Export logs to CSV
+        async function exportLogs() {
+            if (Object.keys(currentFilters).length === 0) {
+                alert('Please search for logs first before exporting');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/audit/export', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filters: currentFilters, limit: 1000 })
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `audit_logs_${new Date().toISOString().split('T')[0]}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                } else {
+                    alert('Error exporting logs');
+                }
+            } catch (error) {
+                console.error('Error exporting logs:', error);
+                alert('Error exporting logs');
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+            
+            // Set default date range (last 7 days)
+            const today = new Date();
+            const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+            document.getElementById('filter-date-to').value = today.toISOString().split('T')[0];
+            document.getElementById('filter-date-from').value = weekAgo.toISOString().split('T')[0];
+        });
+    </script>
+</body>
+</html>

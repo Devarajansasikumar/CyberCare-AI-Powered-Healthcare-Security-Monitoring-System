@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Operations Center - CyberCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #f0f4f8;
+            font-family: 'Inter', sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #0A3D62 0%, #3C6382 100%);
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        .nav-link {
+            color: white !important;
+        }
+        .btn-nav {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        .btn-nav:hover {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .header-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid #0A3D62;
+        }
+        .header-card h2 {
+            color: #0A3D62;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .header-card p {
+            color: #6c757d;
+            font-size: 0.95rem;
+            margin: 0;
+        }
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+            background: white;
+        }
+        .card-header {
+            background: #0A3D62;
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            padding: 15px 20px;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+        .card-body {
+            padding: 20px;
+        }
+        .alert-item {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+        }
+        .alert-item:hover {
+            transform: translateX(5px);
+        }
+        .alert-critical {
+            background: #fee;
+            border-color: #dc3545;
+        }
+        .alert-high {
+            background: #fff3e0;
+            border-color: #fd7e14;
+        }
+        .alert-medium {
+            background: #fff9e6;
+            border-color: #ffc107;
+        }
+        .alert-low {
+            background: #e8f5e9;
+            border-color: #28a745;
+        }
+        .severity-badge {
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge-critical {
+            background: #dc3545;
+            color: white;
+        }
+        .badge-high {
+            background: #fd7e14;
+            color: white;
+        }
+        .badge-medium {
+            background: #ffc107;
+            color: #000;
+        }
+        .badge-low {
+            background: #28a745;
+            color: white;
+        }
+        .alert-type {
+            font-weight: 600;
+            color: #0A3D62;
+        }
+        .alert-user {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .alert-time {
+            color: #adb5bd;
+            font-size: 0.85rem;
+        }
+        .alert-description {
+            color: #495057;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        .user-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        .user-item:hover {
+            background: #e9ecef;
+            transform: translateX(3px);
+        }
+        .user-name {
+            font-weight: 600;
+            color: #0A3D62;
+        }
+        .alert-count-badge {
+            background: #dc3545;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .session-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+        .session-item:hover {
+            background: #e9ecef;
+        }
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .session-user {
+            font-weight: 600;
+            color: #0A3D62;
+        }
+        .session-ip {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .session-details {
+            font-size: 0.85rem;
+            color: #6c757d;
+            line-height: 1.6;
+        }
+        .btn-analyze {
+            background: #0A3D62;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-analyze:hover {
+            background: #3C6382;
+            transform: translateY(-2px);
+        }
+        .btn-force-logout {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-force-logout:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+        .stats-card {
+            text-align: center;
+            padding: 20px;
+        }
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .stats-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .stat-critical { color: #dc3545; }
+        .stat-high { color: #fd7e14; }
+        .stat-medium { color: #ffc107; }
+        .stat-low { color: #28a745; }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+        .btn-filter {
+            background: #e9ecef;
+            color: #495057;
+            border: 2px solid #dee2e6;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-right: 8px;
+            transition: all 0.3s ease;
+        }
+        .btn-filter:hover {
+            background: #dee2e6;
+            transform: translateY(-2px);
+        }
+        .btn-filter.active {
+            background: #0A3D62;
+            color: white;
+            border-color: #0A3D62;
+        }
+        .btn-filter.filter-critical.active {
+            background: #dc3545;
+            border-color: #dc3545;
+        }
+        .btn-filter.filter-high.active {
+            background: #fd7e14;
+            border-color: #fd7e14;
+        }
+        .btn-filter.filter-medium.active {
+            background: #ffc107;
+            border-color: #ffc107;
+            color: #000;
+        }
+        .btn-filter.filter-low.active {
+            background: #28a745;
+            border-color: #28a745;
+        }
+        .alerts-container {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        .alerts-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .alerts-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .alerts-container::-webkit-scrollbar-thumb {
+            background: #0A3D62;
+            border-radius: 10px;
+        }
+        .alerts-container::-webkit-scrollbar-thumb:hover {
+            background: #3C6382;
+        }
+        .filter-label {
+            font-weight: 600;
+            color: #0A3D62;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .form-select-sm {
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-weight: 500;
+            color: #495057;
+        }
+        .form-select-sm:focus {
+            border-color: #0A3D62;
+            box-shadow: 0 0 0 0.2rem rgba(10, 61, 98, 0.15);
+        }
+        .filter-result-count {
+            color: #6c757d;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0A3D62;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">Security Operations Center</span>
+            <div>
+                <a href="/admin/dashboard" class="btn btn-nav me-2">Back to Admin</a>
+                <a href="/logout" class="btn btn-nav">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="dashboard-container">
+        <div class="header-card">
+            <h2>Threat Monitoring Dashboard</h2>
+            <p>Real-time security event detection powered by machine learning algorithms</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                Security Alerts
+            </div>
+            <div class="card-body">
+                <!-- Filter Buttons -->
+                <div class="mb-3">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="filter-label">Filter by Severity:</label>
+                            <div>
+                                <button class="btn btn-sm btn-filter" onclick="filterAlerts('all')" id="filter-all">All</button>
+                                <button class="btn btn-sm btn-filter" onclick="filterAlerts('critical')" id="filter-critical">Critical</button>
+                                <button class="btn btn-sm btn-filter" onclick="filterAlerts('high')" id="filter-high">High</button>
+                                <button class="btn btn-sm btn-filter" onclick="filterAlerts('medium')" id="filter-medium">Medium</button>
+                                <button class="btn btn-sm btn-filter" onclick="filterAlerts('low')" id="filter-low">Low</button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="filter-label">Filter by Doctor:</label>
+                            <div>
+                                <select class="form-select form-select-sm" id="doctor-filter" onchange="filterByDoctor()">
+                                    <option value="all">All Doctors</option>
+                                    <option value="dr_venkatesh">Dr. Venkatesh (Cardiology)</option>
+                                    <option value="dr_lakshmi">Dr. Lakshmi (Neurology)</option>
+                                    <option value="dr_murugan">Dr. Murugan (Orthopedics)</option>
+                                    <option value="dr_priya">Dr. Priya (Pediatrics)</option>
+                                    <option value="dr_karthik">Dr. Karthik (Dermatology)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="filter-result-count" id="result-count">Showing all alerts</span>
+                    </div>
+                </div>
+                
+                <!-- Alerts Container with Fixed Height and Scroll -->
+                <div class="alerts-container" id="alerts-container">
+                    <div id="no-results" class="empty-state" style="display: none;">
+                        <div class="empty-state-icon">🔍</div>
+                        <p>No alerts match the selected filters.</p>
+                    </div>
+                    {% if alerts %}
+                        {% for alert in alerts %}
+                        <div class="alert-item alert-{{ alert.severity }}" data-severity="{{ alert.severity }}" data-username="{{ alert.username }}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <span class="severity-badge badge-{{ alert.severity }}">{{ alert.severity }}</span>
+                                    <span class="alert-type ms-2">{{ alert.alert_type|replace('_', ' ')|title }}</span>
+                                    <span class="alert-user ms-2">{{ alert.username }}</span>
+                                </div>
+                                <span class="alert-time">{{ alert.timestamp }}</span>
+                            </div>
+                            <div class="alert-description">{{ alert.description }}</div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <div class="empty-state-icon">✓</div>
+                            <p>No security alerts detected. System operating normally.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        Recent Failed Logins (24h)
+                    </div>
+                    <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                        {% if failed_logins %}
+                            {% for login in failed_logins %}
+                            <div class="session-item">
+                                <div class="session-header">
+                                    <div>
+                                        <span class="session-user">{{ login.username }}</span>
+                                        <span class="session-ip ms-2">({{ login.ip_address }})</span>
+                                    </div>
+                                    <span class="severity-badge badge-high">FAILED</span>
+                                </div>
+                                <div class="session-details">
+                                    Device: {{ login.device[:60] }}<br>
+                                    Time: {{ login.timestamp }}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-state">
+                                <p>No failed login attempts.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        High-Risk Users (24h)
+                    </div>
+                    <div class="card-body">
+                        {% if suspicious_users %}
+                            {% for user in suspicious_users %}
+                            <div class="user-item">
+                                <div>
+                                    <span class="user-name">{{ user.username }}</span>
+                                    <span class="alert-count-badge ms-2">{{ user.alert_count }}</span>
+                                    <span class="severity-badge badge-{{ user.max_severity }} ms-2">{{ user.max_severity }}</span>
+                                </div>
+                                <button class="btn-analyze" onclick="analyzeUser('{{ user.username }}')">
+                                    Analyze
+                                </button>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-state">
+                                <p>No high-risk users identified.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        Active Sessions
+                    </div>
+                    <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                        {% if active_sessions %}
+                            {% for session in active_sessions %}
+                            <!-- Only show doctor sessions, not admin -->
+                            {% if session.username != 'admin' %}
+                            <div class="session-item">
+                                <div class="session-header">
+                                    <div>
+                                        <span class="session-user">{{ session.username }}</span>
+                                        <span class="session-ip ms-2">({{ session.ip_address }})</span>
+                                    </div>
+                                    <button class="btn-force-logout" onclick="suspendUser('{{ session.username }}')">
+                                        Suspend 24h
+                                    </button>
+                                </div>
+                                <div class="session-details">
+                                    Device: {{ session.device[:60] }}<br>
+                                    Last Activity: {{ session.last_activity }}
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-state">
+                                <p>No active sessions.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        Suspended & Blocked Users
+                    </div>
+                    <div class="card-body">
+                        {% if suspended_users %}
+                            <h6 class="mb-3">Suspended Users (24h)</h6>
+                            {% for user in suspended_users %}
+                            <div class="user-item">
+                                <div>
+                                    <span class="user-name">{{ user.username }}</span>
+                                    <span class="severity-badge badge-medium ms-2">SUSPENDED</span>
+                                    <span class="alert-user ms-2">Until: {{ user.suspension_until }}</span>
+                                </div>
+                                <div>
+                                    <button class="btn-analyze me-2" onclick="unsuspendUser('{{ user.username }}')">
+                                        Lift Suspension
+                                    </button>
+                                    <button class="btn-force-logout" onclick="blockUser('{{ user.username }}')">
+                                        Permanent Block
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                        
+                        {% if blocked_users %}
+                            <h6 class="mb-3 mt-4">Permanently Blocked Users</h6>
+                            {% for user in blocked_users %}
+                            <div class="user-item" style="background: #fee; border-left: 4px solid #dc3545;">
+                                <div>
+                                    <span class="user-name">{{ user.username }}</span>
+                                    <span class="severity-badge badge-critical ms-2">BLOCKED</span>
+                                    <span class="alert-user ms-2">Reason: {{ user.blocked_reason }}</span>
+                                </div>
+                                <button class="btn-analyze" onclick="unblockUser('{{ user.username }}')">
+                                    Unblock
+                                </button>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                        
+                        {% if not suspended_users and not blocked_users %}
+                            <div class="empty-state">
+                                <p>No suspended or blocked users.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                Alert Distribution
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number stat-critical">{{ alerts|selectattr('severity', 'equalto', 'critical')|list|length }}</div>
+                            <div class="stats-label">Critical</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number stat-high">{{ alerts|selectattr('severity', 'equalto', 'high')|list|length }}</div>
+                            <div class="stats-label">High</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number stat-medium">{{ alerts|selectattr('severity', 'equalto', 'medium')|list|length }}</div>
+                            <div class="stats-label">Medium</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number stat-low">{{ alerts|selectattr('severity', 'equalto', 'low')|list|length }}</div>
+                            <div class="stats-label">Low</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Filter alerts by severity
+        let currentFilter = 'all';
+        let currentDoctor = 'all';
+        
+        function filterAlerts(severity) {
+            currentFilter = severity;
+            applyFilters();
+            
+            // Update button states
+            document.querySelectorAll('.btn-filter').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById('filter-' + severity).classList.add('active');
+        }
+        
+        function filterByDoctor() {
+            currentDoctor = document.getElementById('doctor-filter').value;
+            applyFilters();
+        }
+        
+        function applyFilters() {
+            const alerts = document.querySelectorAll('.alert-item');
+            const noResults = document.getElementById('no-results');
+            let visibleCount = 0;
+            
+            // Use requestAnimationFrame for smooth filtering
+            requestAnimationFrame(() => {
+                alerts.forEach(alert => {
+                    const severity = alert.dataset.severity;
+                    const username = alert.dataset.username;
+                    
+                    let showBySeverity = (currentFilter === 'all' || severity === currentFilter);
+                    let showByDoctor = (currentDoctor === 'all' || username === currentDoctor);
+                    
+                    if (showBySeverity && showByDoctor) {
+                        alert.style.display = 'block';
+                        visibleCount++;
+                    } else {
+                        alert.style.display = 'none';
+                    }
+                });
+                
+                // Show/hide no results message
+                if (visibleCount === 0 && alerts.length > 0) {
+                    noResults.style.display = 'block';
+                } else {
+                    noResults.style.display = 'none';
+                }
+                
+                // Update result count
+                updateResultCount();
+            });
+        }
+        
+        // Set default filter to 'all' on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('filter-all').classList.add('active');
+            // Initial count
+            updateResultCount();
+        });
+        
+        function updateResultCount() {
+            const alerts = document.querySelectorAll('.alert-item');
+            const visibleAlerts = Array.from(alerts).filter(alert => alert.style.display !== 'none');
+            const resultCount = document.getElementById('result-count');
+            
+            if (currentFilter === 'all' && currentDoctor === 'all') {
+                resultCount.textContent = `Showing all ${visibleAlerts.length} alerts`;
+            } else {
+                let filterText = [];
+                if (currentFilter !== 'all') filterText.push(currentFilter.toUpperCase());
+                if (currentDoctor !== 'all') {
+                    const doctorSelect = document.getElementById('doctor-filter');
+                    const selectedOption = doctorSelect.options[doctorSelect.selectedIndex].text;
+                    filterText.push(selectedOption);
+                }
+                resultCount.textContent = `Showing ${visibleAlerts.length} alerts (${filterText.join(' + ')})`;
+            }
+        }
+        
+        function analyzeUser(username) {
+            // Redirect to analysis page
+            window.location.href = '/admin/analyze_user/' + username;
+        }
+        
+        function suspendUser(username) {
+            if (confirm('Suspend ' + username + ' for 24 hours?\n\nUser will not be able to login until suspension is lifted.')) {
+                fetch('/api/suspend_user/' + username, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('User suspended for 24 hours successfully');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    alert('Network error: ' + error);
+                });
+            }
+        }
+        
+        function unsuspendUser(username) {
+            if (confirm('Lift suspension for ' + username + '?\n\nUser will be able to login immediately.')) {
+                fetch('/api/unsuspend_user/' + username, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Suspension lifted successfully');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                });
+            }
+        }
+        
+        function blockUser(username) {
+            const reason = prompt('Permanently block ' + username + '?\n\nEnter reason for blocking:');
+            if (reason) {
+                fetch('/api/block_user/' + username, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({reason: reason})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('User permanently blocked');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                });
+            }
+        }
+        
+        function unblockUser(username) {
+            if (confirm('Unblock ' + username + '?\n\nUser will regain full access.')) {
+                fetch('/api/unblock_user/' + username, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('User unblocked successfully');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                });
+            }
+        }
+        
+        setTimeout(() => location.reload(), 300000); // Reload every 5 minutes instead of 30 seconds
+    </script>
+</body>
+</html>
