@@ -267,14 +267,6 @@ The Isolation Forest model continuously analyzes user behavior and flags anomali
 - User behavior profiling
 - Geolocation-based access control
 
-## 🔷 License
-
-This project is for educational purposes.
-
-## 🔷 Contact
-
-For issues or questions, please refer to the documentation or contact the development team.
-
 ---
 
-**CyberCare** - Securing Healthcare with AI 🏥🔒
+**CyberCare** - Securing Healthcare 🏥🔒
